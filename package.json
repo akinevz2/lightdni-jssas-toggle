@@ -6,14 +6,14 @@
         "name": "Kirill Nevzorov"
     },
     "license": "MIT",
-    "main": "./dist/index.cjs",
-    "module": "./dist/index.js",
+    "main": "./dist/index.js",
+    "module": "module",
     "types": "./dist/index.d.ts",
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
-            "import": "./dist/index.js",
-            "require": "./dist/index.cjs"
+            "import": "./dist/index.mjs",
+            "require": "./dist/index.js"
         }
     },
     "files": [
@@ -24,12 +24,16 @@
         "clean": "rimraf dist",
         "build": "npm run clean && tsup",
         "dev": "tsup --watch",
+        "pack:check": "npm pack --dry-run",
         "typecheck": "tsc --noEmit",
         "lint": "eslint . --ext .ts",
         "lint:fix": "eslint . --ext .ts --fix",
         "test": "vitest run",
         "test:watch": "vitest",
         "prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build"
+    },
+    "engines": {
+        "node": ">=20"
     },
     "devDependencies": {
         "@eslint/js": "^9.30.1",

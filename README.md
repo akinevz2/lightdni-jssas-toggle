@@ -24,7 +24,8 @@ import {
   clearThemeVariables,
   persistThemeName,
   readPersistedThemeName,
-  toggleThemeName
+  toggleThemeName,
+  validateThemeFromHeadTitle
 } from "lightdni-jssas-toggle";
 ```
 
@@ -197,8 +198,10 @@ npm run build
   - `npm run typecheck`
   - `npm run test`
   - `npm run build`
+- Verify npm package contents:
+  - `npm run pack:check`
 - Publish to npm:
-  - `npm publish`
+  - `npm publish --access public`
 
 ## License
 
