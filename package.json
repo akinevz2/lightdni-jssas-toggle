@@ -5,6 +5,14 @@
     "author": {
         "name": "Kirill Nevzorov"
     },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/akinevz2/lightdni-jssas-toggle.git"
+    },
+    "bugs": {
+        "url": "https://github.com/akinevz2/lightdni-jssas-toggle/issues"
+    },
+    "homepage": "https://github.com/akinevz2/lightdni-jssas-toggle#readme",
     "license": "MIT",
     "main": "./dist/index.js",
     "module": "./dist/index.mjs",
