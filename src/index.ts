@@ -1,6 +1,7 @@
 export interface ThemeDefinition {
     className?: string;
     dataTheme?: string;
+    title?: string;
     variables?: Record<string, string>;
     attributes?: Record<string, string>;
 }
@@ -40,6 +41,10 @@ export function applyTheme(theme: ThemeDefinition, options: ApplyThemeOptions = 
         }
     }
 
+    if (theme.title) {
+        document.title = theme.title;
+    }
+
     if (options.persistKey) {
         localStorage.setItem(options.persistKey, JSON.stringify(theme));
     }
@@ -65,4 +70,9 @@ export function toggleThemeName(
     darkThemeName = "dark"
 ): string {
     return current === darkThemeName ? lightThemeName : darkThemeName;
+}
+
+export function validateThemeFromHeadTitle(expectedThemeName: string): boolean {
+    const title = document.head.querySelector("title")?.textContent ?? "";
+    return title.toLowerCase().includes(expectedThemeName.toLowerCase());
 }
