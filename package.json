@@ -1,6 +1,6 @@
 {
     "name": "lightdni-jssas-toggle",
-    "version": "0.1.0",
+    "version": "1.0.1",
     "description": "TypeScript utility package for applying and toggling CSS themes in website projects.",
     "author": {
         "name": "Kirill Nevzorov"
