@@ -13,6 +13,7 @@ export interface ApplyThemeOptions {
 }
 
 const DEFAULT_STORAGE_KEY = "site-theme";
+const DEFAULT_COOKIE_MAX_AGE_DAYS = 365;
 
 export function applyTheme(theme: ThemeDefinition, options: ApplyThemeOptions = {}): void {
     const root = options.root ?? document.documentElement;
@@ -62,6 +63,33 @@ export function persistThemeName(themeName: string, key = DEFAULT_STORAGE_KEY): 
 
 export function readPersistedThemeName(key = DEFAULT_STORAGE_KEY): string | null {
     return localStorage.getItem(key);
+}
+
+export function persistThemeNameInCookie(
+    themeName: string,
+    key = DEFAULT_STORAGE_KEY,
+    maxAgeDays = DEFAULT_COOKIE_MAX_AGE_DAYS
+): void {
+    const maxAgeSeconds = Math.max(1, Math.floor(maxAgeDays * 24 * 60 * 60));
+    document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(themeName)}; Max-Age=${maxAgeSeconds}; Path=/; SameSite=Lax`;
+}
+
+export function readPersistedThemeNameFromCookie(key = DEFAULT_STORAGE_KEY): string | null {
+    const target = `${encodeURIComponent(key)}=`;
+    const entries = document.cookie ? document.cookie.split(";") : [];
+
+    for (const entry of entries) {
+        const cookie = entry.trim();
+        if (cookie.startsWith(target)) {
+            return decodeURIComponent(cookie.slice(target.length));
+        }
+    }
+
+    return null;
+}
+
+export function clearPersistedThemeNameCookie(key = DEFAULT_STORAGE_KEY): void {
+    document.cookie = `${encodeURIComponent(key)}=; Max-Age=0; Path=/; SameSite=Lax`;
 }
 
 export function toggleThemeName(

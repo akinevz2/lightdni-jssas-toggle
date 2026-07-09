@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { applyTheme, clearThemeVariables, toggleThemeName, validateThemeFromHeadTitle } from "../src/index";
+import {
+  applyTheme,
+  clearThemeVariables,
+  clearPersistedThemeNameCookie,
+  persistThemeNameInCookie,
+  readPersistedThemeNameFromCookie,
+  toggleThemeName,
+  validateThemeFromHeadTitle
+} from "../src/index";
 
 describe("applyTheme", () => {
   it("applies classes, data attribute, and css variables", () => {
@@ -43,6 +51,18 @@ describe("toggleThemeName", () => {
   it("switches between dark and light names", () => {
     expect(toggleThemeName("dark", "light", "dark")).toBe("light");
     expect(toggleThemeName("light", "light", "dark")).toBe("dark");
+  });
+});
+
+describe("cookie persistence", () => {
+  it("persists, reads, and clears theme name in cookies", () => {
+    clearPersistedThemeNameCookie("site-theme");
+
+    persistThemeNameInCookie("dark", "site-theme", 1);
+    expect(readPersistedThemeNameFromCookie("site-theme")).toBe("dark");
+
+    clearPersistedThemeNameCookie("site-theme");
+    expect(readPersistedThemeNameFromCookie("site-theme")).toBeNull();
   });
 });
 
