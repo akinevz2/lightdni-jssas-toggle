@@ -1,5 +1,7 @@
 # lightdni-jssas-toggle
 
+[![CI](https://github.com/akinevz2/lightdni-jssas-toggle/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/akinevz2/lightdni-jssas-toggle/actions/workflows/ci.yml)
+
 TypeScript utility package for applying and toggling CSS themes in website projects.
 
 ## Features
