@@ -10,13 +10,68 @@ export interface ApplyThemeOptions {
     root?: HTMLElement;
     previousClassNames?: string[];
     persistKey?: string;
+    dependencies?: ThemeDependencies;
+}
+
+export interface ThemeDependencies {
+    document?: Document;
+    localStorage?: Pick<Storage, "getItem" | "setItem"> | null;
+}
+
+export type ThemePersistenceMode = "none" | "localStorage" | "cookie" | "both";
+
+export interface ThemeAccessibilityOptions {
+    setColorScheme?: boolean;
+    announceTo?: HTMLElement;
+    announceTemplate?: (themeName: string) => string;
+}
+
+export interface SetThemeOptions {
+    themeName: string;
+    themes: Record<string, ThemeDefinition>;
+    previousClassNames?: string[];
+    root?: HTMLElement;
+    persistKey?: string;
+    persistence?: ThemePersistenceMode;
+    cookieMaxAgeDays?: number;
+    accessibility?: ThemeAccessibilityOptions;
+    dependencies?: ThemeDependencies;
 }
 
 const DEFAULT_STORAGE_KEY = "site-theme";
 const DEFAULT_COOKIE_MAX_AGE_DAYS = 365;
 
+function getSafeDocument(dependencies?: ThemeDependencies): Document | null {
+    if (dependencies?.document) {
+        return dependencies.document;
+    }
+
+    if (typeof document === "undefined") {
+        return null;
+    }
+
+    return document;
+}
+
+function getSafeLocalStorage(dependencies?: ThemeDependencies): Pick<Storage, "getItem" | "setItem"> | null {
+    if (dependencies?.localStorage !== undefined) {
+        return dependencies.localStorage;
+    }
+
+    if (typeof localStorage === "undefined") {
+        return null;
+    }
+
+    return localStorage;
+}
+
 export function applyTheme(theme: ThemeDefinition, options: ApplyThemeOptions = {}): void {
-    const root = options.root ?? document.documentElement;
+    const activeDocument = getSafeDocument(options.dependencies);
+    if (!activeDocument) {
+        return;
+    }
+
+    const root = options.root ?? activeDocument.documentElement;
 
     if (options.previousClassNames?.length) {
         root.classList.remove(...options.previousClassNames);
@@ -43,40 +98,65 @@ export function applyTheme(theme: ThemeDefinition, options: ApplyThemeOptions = 
     }
 
     if (theme.title) {
-        document.title = theme.title;
+        activeDocument.title = theme.title;
     }
 
     if (options.persistKey) {
-        localStorage.setItem(options.persistKey, JSON.stringify(theme));
+        getSafeLocalStorage(options.dependencies)?.setItem(options.persistKey, JSON.stringify(theme));
     }
 }
 
-export function clearThemeVariables(keys: string[], root: HTMLElement = document.documentElement): void {
+export function clearThemeVariables(
+    keys: string[],
+    root?: HTMLElement,
+    dependencies?: ThemeDependencies
+): void {
+    const activeDocument = getSafeDocument(dependencies);
+    if (!root && !activeDocument) {
+        return;
+    }
+
+    const activeRoot = root ?? activeDocument?.documentElement;
+    if (!activeRoot) {
+        return;
+    }
+
     for (const key of keys) {
-        root.style.removeProperty(key);
+        activeRoot.style.removeProperty(key);
     }
 }
 
-export function persistThemeName(themeName: string, key = DEFAULT_STORAGE_KEY): void {
-    localStorage.setItem(key, themeName);
+export function persistThemeName(themeName: string, key = DEFAULT_STORAGE_KEY, dependencies?: ThemeDependencies): void {
+    getSafeLocalStorage(dependencies)?.setItem(key, themeName);
 }
 
-export function readPersistedThemeName(key = DEFAULT_STORAGE_KEY): string | null {
-    return localStorage.getItem(key);
+export function readPersistedThemeName(key = DEFAULT_STORAGE_KEY, dependencies?: ThemeDependencies): string | null {
+    return getSafeLocalStorage(dependencies)?.getItem(key) ?? null;
 }
 
 export function persistThemeNameInCookie(
     themeName: string,
     key = DEFAULT_STORAGE_KEY,
-    maxAgeDays = DEFAULT_COOKIE_MAX_AGE_DAYS
+    maxAgeDays = DEFAULT_COOKIE_MAX_AGE_DAYS,
+    dependencies?: ThemeDependencies
 ): void {
+    const activeDocument = getSafeDocument(dependencies);
+    if (!activeDocument) {
+        return;
+    }
+
     const maxAgeSeconds = Math.max(1, Math.floor(maxAgeDays * 24 * 60 * 60));
-    document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(themeName)}; Max-Age=${maxAgeSeconds}; Path=/; SameSite=Lax`;
+    activeDocument.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(themeName)}; Max-Age=${maxAgeSeconds}; Path=/; SameSite=Lax`;
 }
 
-export function readPersistedThemeNameFromCookie(key = DEFAULT_STORAGE_KEY): string | null {
+export function readPersistedThemeNameFromCookie(key = DEFAULT_STORAGE_KEY, dependencies?: ThemeDependencies): string | null {
+    const activeDocument = getSafeDocument(dependencies);
+    if (!activeDocument) {
+        return null;
+    }
+
     const target = `${encodeURIComponent(key)}=`;
-    const entries = document.cookie ? document.cookie.split(";") : [];
+    const entries = activeDocument.cookie ? activeDocument.cookie.split(";") : [];
 
     for (const entry of entries) {
         const cookie = entry.trim();
@@ -89,7 +169,12 @@ export function readPersistedThemeNameFromCookie(key = DEFAULT_STORAGE_KEY): str
 }
 
 export function clearPersistedThemeNameCookie(key = DEFAULT_STORAGE_KEY): void {
-    document.cookie = `${encodeURIComponent(key)}=; Max-Age=0; Path=/; SameSite=Lax`;
+    const activeDocument = getSafeDocument();
+    if (!activeDocument) {
+        return;
+    }
+
+    activeDocument.cookie = `${encodeURIComponent(key)}=; Max-Age=0; Path=/; SameSite=Lax`;
 }
 
 export function toggleThemeName(
@@ -101,6 +186,65 @@ export function toggleThemeName(
 }
 
 export function validateThemeFromHeadTitle(expectedThemeName: string): boolean {
-    const title = document.head.querySelector("title")?.textContent ?? "";
+    const activeDocument = getSafeDocument();
+    if (!activeDocument) {
+        return false;
+    }
+
+    const title = activeDocument.head.querySelector("title")?.textContent ?? "";
     return title.toLowerCase().includes(expectedThemeName.toLowerCase());
+}
+
+export function setTheme(options: SetThemeOptions): ThemeDefinition | null {
+    const {
+        themeName,
+        themes,
+        previousClassNames,
+        persistKey = DEFAULT_STORAGE_KEY,
+        persistence = "localStorage",
+        cookieMaxAgeDays = DEFAULT_COOKIE_MAX_AGE_DAYS,
+        accessibility,
+        dependencies,
+        root
+    } = options;
+
+    const selectedTheme = themes[themeName];
+    if (!selectedTheme) {
+        return null;
+    }
+
+    const activeDocument = getSafeDocument(dependencies);
+    if (!activeDocument) {
+        return selectedTheme;
+    }
+
+    const rootElement = root ?? activeDocument.documentElement;
+    applyTheme(selectedTheme, {
+        root: rootElement,
+        previousClassNames,
+        dependencies
+    });
+
+    if (persistence === "localStorage" || persistence === "both") {
+        persistThemeName(themeName, persistKey, dependencies);
+    }
+
+    if (persistence === "cookie" || persistence === "both") {
+        persistThemeNameInCookie(themeName, persistKey, cookieMaxAgeDays, dependencies);
+    }
+
+    if (accessibility?.setColorScheme !== false) {
+        rootElement.style.setProperty("color-scheme", themeName.toLowerCase().includes("dark") ? "dark" : "light");
+    }
+
+    if (accessibility?.announceTo) {
+        const message = accessibility.announceTemplate
+            ? accessibility.announceTemplate(themeName)
+            : `Theme changed to ${themeName}`;
+
+        accessibility.announceTo.setAttribute("aria-live", "polite");
+        accessibility.announceTo.textContent = message;
+    }
+
+    return selectedTheme;
 }

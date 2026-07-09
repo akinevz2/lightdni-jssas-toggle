@@ -8,8 +8,12 @@ TypeScript utility package for applying and toggling CSS themes in website proje
 
 - Apply theme classes and attributes to the root element
 - Set CSS variables dynamically
+- Use a consolidated one-call `setTheme` API to reduce integration code
 - Persist selected theme name to localStorage
+- Persist selected theme name in cookies
 - Toggle between light/dark theme names
+- Add accessibility metadata (color-scheme and live announcements)
+- Use dependency-safe behavior for environments where browser globals are not available
 - Works in vanilla JS/TS, React, and Vue projects
 
 ## Installation
@@ -24,19 +28,70 @@ npm install lightdni-jssas-toggle
 import {
   applyTheme,
   clearThemeVariables,
+  clearPersistedThemeNameCookie,
+  persistThemeNameInCookie,
   persistThemeName,
+  readPersistedThemeNameFromCookie,
   readPersistedThemeName,
+  setTheme,
   toggleThemeName,
   validateThemeFromHeadTitle
 } from "lightdni-jssas-toggle";
+```
+
+## Accessibility Keystones
+
+- Perceivable feedback: announce theme changes through an `aria-live` region so assistive technologies report updates.
+- Understandable contrast intent: set `color-scheme` to align browser controls and form widgets with the active theme.
+- Robust persistence behavior: keep theme preference stable across visits via localStorage/cookie options.
+
+## One-Call Integration (Primary)
+
+Use `setTheme` when you want to apply theme styles, persist user choice, and apply accessibility metadata in one call.
+
+```ts
+import { setTheme } from "lightdni-jssas-toggle";
+
+const themes = {
+  light: {
+    className: "theme-light",
+    dataTheme: "light",
+    variables: {
+      "--bg": "#ffffff",
+      "--text": "#111111"
+    }
+  },
+  dark: {
+    className: "theme-dark",
+    dataTheme: "dark",
+    variables: {
+      "--bg": "#101820",
+      "--text": "#f2f2f2"
+    }
+  }
+} as const;
+
+const liveRegion = document.getElementById("theme-live-region") as HTMLElement;
+
+setTheme({
+  themeName: "dark",
+  themes,
+  previousClassNames: ["theme-light", "theme-dark"],
+  persistKey: "site-theme",
+  persistence: "both",
+  accessibility: {
+    setColorScheme: true,
+    announceTo: liveRegion,
+    announceTemplate: (theme) => `Theme changed to ${theme}`
+  }
+});
 ```
 
 ## Vanilla Usage
 
 ```ts
 import {
-  applyTheme,
-  persistThemeName,
+  setTheme,
   readPersistedThemeName,
   toggleThemeName
 } from "lightdni-jssas-toggle";
@@ -63,16 +118,21 @@ const themes = {
 const stored = readPersistedThemeName() ?? "light";
 let currentTheme = stored === "dark" ? "dark" : "light";
 
-applyTheme(themes[currentTheme], {
-  previousClassNames: ["theme-light", "theme-dark"]
+setTheme({
+  themeName: currentTheme,
+  themes,
+  previousClassNames: ["theme-light", "theme-dark"],
+  persistence: "both"
 });
 
 document.getElementById("theme-toggle")?.addEventListener("click", () => {
   currentTheme = toggleThemeName(currentTheme, "light", "dark") as "light" | "dark";
-  applyTheme(themes[currentTheme], {
-    previousClassNames: ["theme-light", "theme-dark"]
+  setTheme({
+    themeName: currentTheme,
+    themes,
+    previousClassNames: ["theme-light", "theme-dark"],
+    persistence: "both"
   });
-  persistThemeName(currentTheme);
 });
 ```
 
@@ -81,8 +141,7 @@ document.getElementById("theme-toggle")?.addEventListener("click", () => {
 ```tsx
 import { useEffect, useMemo, useState } from "react";
 import {
-  applyTheme,
-  persistThemeName,
+  setTheme,
   readPersistedThemeName,
   toggleThemeName
 } from "lightdni-jssas-toggle";
@@ -109,10 +168,12 @@ export function ThemeToggleButton() {
   const currentThemeDefinition = useMemo(() => themeMap[theme], [theme]);
 
   useEffect(() => {
-    applyTheme(currentThemeDefinition, {
-      previousClassNames: ["theme-light", "theme-dark"]
+    setTheme({
+      themeName: theme,
+      themes: themeMap,
+      previousClassNames: ["theme-light", "theme-dark"],
+      persistence: "localStorage"
     });
-    persistThemeName(theme);
   }, [currentThemeDefinition, theme]);
 
   return (
@@ -132,8 +193,7 @@ export function ThemeToggleButton() {
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import {
-  applyTheme,
-  persistThemeName,
+  setTheme,
   readPersistedThemeName,
   toggleThemeName
 } from "lightdni-jssas-toggle";
@@ -166,9 +226,30 @@ const themeDefinition = computed(() => {
 
 watch(
   themeDefinition,
-  (theme) => {
-    applyTheme(theme, { previousClassNames: ["theme-light", "theme-dark"] });
-    persistThemeName(themeName.value);
+  () => {
+    setTheme({
+      themeName: themeName.value,
+      themes: {
+        light: {
+          className: "theme-light",
+          dataTheme: "light",
+          variables: {
+            "--bg": "#ffffff",
+            "--text": "#0f172a"
+          }
+        },
+        dark: {
+          className: "theme-dark",
+          dataTheme: "dark",
+          variables: {
+            "--bg": "#0b1020",
+            "--text": "#f8fafc"
+          }
+        }
+      },
+      previousClassNames: ["theme-light", "theme-dark"],
+      persistence: "both"
+    });
   },
   { immediate: true }
 );

@@ -6,6 +6,8 @@ import {
     clearPersistedThemeNameCookie,
     persistThemeNameInCookie,
     readPersistedThemeNameFromCookie,
+    readPersistedThemeName,
+    setTheme,
     toggleThemeName,
     validateThemeFromHeadTitle
 } from "../src/index";
@@ -84,5 +86,78 @@ describe("validateThemeFromHeadTitle", () => {
         expect(document.head.querySelector("title")?.textContent).toBe("Example App | Dark");
         expect(validateThemeFromHeadTitle("dark")).toBe(true);
         expect(validateThemeFromHeadTitle("light")).toBe(false);
+    });
+});
+
+describe("setTheme", () => {
+    it("applies theme, persists it, and sets accessibility metadata in one call", () => {
+        const root = document.createElement("div");
+        root.classList.add("theme-light");
+
+        const liveRegion = document.createElement("div");
+
+        const selected = setTheme({
+            themeName: "dark",
+            themes: {
+                light: {
+                    className: "theme-light",
+                    dataTheme: "light"
+                },
+                dark: {
+                    className: "theme-dark",
+                    dataTheme: "dark",
+                    variables: {
+                        "--bg-color": "#0b1020"
+                    }
+                }
+            },
+            root,
+            previousClassNames: ["theme-light", "theme-dark"],
+            persistKey: "site-theme",
+            persistence: "both",
+            accessibility: {
+                setColorScheme: true,
+                announceTo: liveRegion,
+                announceTemplate: (name) => `Current theme: ${name}`
+            }
+        });
+
+        expect(selected?.className).toBe("theme-dark");
+        expect(root.classList.contains("theme-light")).toBe(false);
+        expect(root.classList.contains("theme-dark")).toBe(true);
+        expect(root.getAttribute("data-theme")).toBe("dark");
+        expect(root.style.getPropertyValue("--bg-color")).toBe("#0b1020");
+        expect(root.style.getPropertyValue("color-scheme")).toBe("dark");
+        expect(readPersistedThemeName("site-theme")).toBe("dark");
+        expect(readPersistedThemeNameFromCookie("site-theme")).toBe("dark");
+        expect(liveRegion.getAttribute("aria-live")).toBe("polite");
+        expect(liveRegion.textContent).toBe("Current theme: dark");
+    });
+
+    it("returns null for unknown theme names", () => {
+        const result = setTheme({
+            themeName: "high-contrast",
+            themes: {
+                light: { className: "theme-light" },
+                dark: { className: "theme-dark" }
+            }
+        });
+
+        expect(result).toBeNull();
+    });
+
+    it("does not throw when dependencies are unavailable", () => {
+        const result = setTheme({
+            themeName: "dark",
+            themes: {
+                dark: { className: "theme-dark" }
+            },
+            dependencies: {
+                document: undefined,
+                localStorage: null
+            }
+        });
+
+        expect(result?.className).toBe("theme-dark");
     });
 });
