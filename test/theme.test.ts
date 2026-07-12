@@ -6,7 +6,6 @@ import {
     clearPersistedThemeNameCookie,
     persistThemeNameInCookie,
     readPersistedThemeNameFromCookie,
-    readPersistedThemeName,
     setTheme,
     toggleThemeName,
     validateThemeFromHeadTitle
