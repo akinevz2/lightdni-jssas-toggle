@@ -130,9 +130,9 @@ export function persistThemeName(themeName: string, key = DEFAULT_STORAGE_KEY, d
     getSafeLocalStorage(dependencies)?.setItem(key, themeName);
 }
 
-export function readPersistedThemeName(key = DEFAULT_STORAGE_KEY, dependencies?: ThemeDependencies): string | null {
-    return getSafeLocalStorage(dependencies)?.getItem(key) ?? null;
-}
+// export function readPersistedThemeName(key = DEFAULT_STORAGE_KEY, dependencies?: ThemeDependencies): string | null {
+//     return getSafeLocalStorage(dependencies)?.getItem(key) ?? null;
+// }
 
 export function persistThemeNameInCookie(
     themeName: string,
