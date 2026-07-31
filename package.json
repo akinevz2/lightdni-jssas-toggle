@@ -1,6 +1,6 @@
 {
     "name": "lightdni-jssas-toggle",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "description": "TypeScript utility package for applying and toggling CSS themes in website projects.",
     "author": {
         "name": "Kirill Nevzorov"
@@ -44,17 +44,17 @@
         "node": ">=20"
     },
     "devDependencies": {
-        "@eslint/js": "^9.30.1",
-        "@types/node": "^24.0.7",
-        "@typescript-eslint/eslint-plugin": "^8.36.0",
-        "@typescript-eslint/parser": "^8.36.0",
-        "eslint": "^9.30.1",
-        "globals": "^14.0.0",
+        "@eslint/js": "^10.0.1",
+        "@types/node": "^24.13.3",
+        "@typescript-eslint/eslint-plugin": "^8.65.0",
+        "@typescript-eslint/parser": "^8.65.0",
+        "eslint": "^10.8.0",
+        "globals": "^17.8.0",
         "jsdom": "^26.1.0",
         "rimraf": "^6.0.1",
         "tsup": "^8.5.1",
         "typescript": "^5.8.3",
-        "vitest": "^3.2.4"
+        "vitest": "^3.2.7"
     },
     "overrides": {
         "esbuild": "0.28.1"
