@@ -7,7 +7,9 @@ import {
     applyTheme,
     clearThemeVariables,
     clearPersistedThemeNameCookie,
+    persistThemeName,
     persistThemeNameInCookie,
+    readPersistedThemeName,
     readPersistedThemeNameFromCookie,
     setTheme,
     toggleThemeName,
@@ -55,6 +57,36 @@ describe("toggleThemeName", () => {
     it("switches between dark and light names", () => {
         assert.equal(toggleThemeName("dark", "light", "dark"), "light");
         assert.equal(toggleThemeName("light", "light", "dark"), "dark");
+    });
+});
+
+describe("localStorage persistence", () => {
+    it("persists and reads theme name via localStorage", () => {
+        const ls = (globalThis as unknown as Record<string, Storage | undefined>).localStorage;
+        ls?.removeItem("site-theme");
+
+        persistThemeName("dark", "site-theme");
+        assert.equal(readPersistedThemeName("site-theme"), "dark");
+
+        ls?.removeItem("site-theme");
+        assert.equal(readPersistedThemeName("site-theme"), null);
+    });
+
+    it("returns null when localStorage is unavailable", () => {
+        assert.equal(
+            readPersistedThemeName("site-theme", { localStorage: null }),
+            null
+        );
+    });
+
+    it("uses default key when none is provided", () => {
+        const ls = (globalThis as unknown as Record<string, Storage | undefined>).localStorage;
+        ls?.removeItem("site-theme");
+
+        persistThemeName("light");
+        assert.equal(readPersistedThemeName(), "light");
+
+        ls?.removeItem("site-theme");
     });
 });
 
@@ -130,8 +162,7 @@ describe("setTheme", () => {
         assert.equal(root.getAttribute("data-theme"), "dark");
         assert.equal(root.style.getPropertyValue("--bg-color"), "#0b1020");
         assert.equal(root.style.getPropertyValue("color-scheme"), "dark");
-        // assert.equal(readPersistedThemeName("site-theme"), "dark");
-        // FIXME: site-theme is not persisted in localStorage in this test environment
+        assert.equal(readPersistedThemeName("site-theme"), "dark");
         assert.equal(readPersistedThemeNameFromCookie("site-theme"), "dark");
         assert.equal(liveRegion.getAttribute("aria-live"), "polite");
         assert.equal(liveRegion.textContent, "Current theme: dark");
