@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+
+import "./jsdom-setup";
 
 import {
     applyTheme,
@@ -30,10 +33,10 @@ describe("applyTheme", () => {
             }
         );
 
-        expect(root.classList.contains("theme-old")).toBe(false);
-        expect(root.classList.contains("theme-dark")).toBe(true);
-        expect(root.getAttribute("data-theme")).toBe("dark");
-        expect(root.style.getPropertyValue("--bg-color")).toBe("#101820");
+        assert.equal(root.classList.contains("theme-old"), false);
+        assert.equal(root.classList.contains("theme-dark"), true);
+        assert.equal(root.getAttribute("data-theme"), "dark");
+        assert.equal(root.style.getPropertyValue("--bg-color"), "#101820");
     });
 });
 
@@ -44,14 +47,14 @@ describe("clearThemeVariables", () => {
 
         clearThemeVariables(["--accent"], root);
 
-        expect(root.style.getPropertyValue("--accent")).toBe("");
+        assert.equal(root.style.getPropertyValue("--accent"), "");
     });
 });
 
 describe("toggleThemeName", () => {
     it("switches between dark and light names", () => {
-        expect(toggleThemeName("dark", "light", "dark")).toBe("light");
-        expect(toggleThemeName("light", "light", "dark")).toBe("dark");
+        assert.equal(toggleThemeName("dark", "light", "dark"), "light");
+        assert.equal(toggleThemeName("light", "light", "dark"), "dark");
     });
 });
 
@@ -60,10 +63,10 @@ describe("cookie persistence", () => {
         clearPersistedThemeNameCookie("site-theme");
 
         persistThemeNameInCookie("dark", "site-theme", 1);
-        expect(readPersistedThemeNameFromCookie("site-theme")).toBe("dark");
+        assert.equal(readPersistedThemeNameFromCookie("site-theme"), "dark");
 
         clearPersistedThemeNameCookie("site-theme");
-        expect(readPersistedThemeNameFromCookie("site-theme")).toBeNull();
+        assert.equal(readPersistedThemeNameFromCookie("site-theme"), null);
     });
 });
 
@@ -82,9 +85,9 @@ describe("validateThemeFromHeadTitle", () => {
             }
         );
 
-        expect(document.head.querySelector("title")?.textContent).toBe("Example App | Dark");
-        expect(validateThemeFromHeadTitle("dark")).toBe(true);
-        expect(validateThemeFromHeadTitle("light")).toBe(false);
+        assert.equal(document.head.querySelector("title")?.textContent, "Example App | Dark");
+        assert.equal(validateThemeFromHeadTitle("dark"), true);
+        assert.equal(validateThemeFromHeadTitle("light"), false);
     });
 });
 
@@ -121,17 +124,17 @@ describe("setTheme", () => {
             }
         });
 
-        expect(selected?.className).toBe("theme-dark");
-        expect(root.classList.contains("theme-light")).toBe(false);
-        expect(root.classList.contains("theme-dark")).toBe(true);
-        expect(root.getAttribute("data-theme")).toBe("dark");
-        expect(root.style.getPropertyValue("--bg-color")).toBe("#0b1020");
-        expect(root.style.getPropertyValue("color-scheme")).toBe("dark");
-        // expect(readPersistedThemeName("site-theme")).toBe("dark");
+        assert.equal(selected?.className, "theme-dark");
+        assert.equal(root.classList.contains("theme-light"), false);
+        assert.equal(root.classList.contains("theme-dark"), true);
+        assert.equal(root.getAttribute("data-theme"), "dark");
+        assert.equal(root.style.getPropertyValue("--bg-color"), "#0b1020");
+        assert.equal(root.style.getPropertyValue("color-scheme"), "dark");
+        // assert.equal(readPersistedThemeName("site-theme"), "dark");
         // FIXME: site-theme is not persisted in localStorage in this test environment
-        expect(readPersistedThemeNameFromCookie("site-theme")).toBe("dark");
-        expect(liveRegion.getAttribute("aria-live")).toBe("polite");
-        expect(liveRegion.textContent).toBe("Current theme: dark");
+        assert.equal(readPersistedThemeNameFromCookie("site-theme"), "dark");
+        assert.equal(liveRegion.getAttribute("aria-live"), "polite");
+        assert.equal(liveRegion.textContent, "Current theme: dark");
     });
 
     it("returns null for unknown theme names", () => {
@@ -143,7 +146,7 @@ describe("setTheme", () => {
             }
         });
 
-        expect(result).toBeNull();
+        assert.equal(result, null);
     });
 
     it("does not throw when dependencies are unavailable", () => {
@@ -158,6 +161,6 @@ describe("setTheme", () => {
             }
         });
 
-        expect(result?.className).toBe("theme-dark");
+        assert.equal(result?.className, "theme-dark");
     });
 });

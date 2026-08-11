@@ -274,6 +274,8 @@ npm run test
 npm run build
 ```
 
+Tests run on Node's built-in test runner ([`node:test`](https://nodejs.org/api/test.html)) via [`tsx`](https://github.com/privatenumber/tsx), with [`jsdom`](https://github.com/jsdom/jsdom) providing the DOM environment. No Vitest/Vite dependency is required.
+
 ## Publish Checklist
 
 - Ensure all checks pass:
