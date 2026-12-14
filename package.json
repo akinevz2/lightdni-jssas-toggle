@@ -1,66 +1,67 @@
 {
-    "name": "lightdni-jssas-toggle",
-    "version": "1.1.1",
-    "description": "TypeScript utility package for applying and toggling CSS themes in website projects.",
-    "author": {
-        "name": "Kirill Nevzorov"
-    },
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/akinevz2/lightdni-jssas-toggle.git"
-    },
-    "bugs": {
-        "url": "https://github.com/akinevz2/lightdni-jssas-toggle/issues"
-    },
-    "homepage": "https://github.com/akinevz2/lightdni-jssas-toggle#readme",
-    "license": "MIT",
-    "main": "./dist/index.js",
-    "module": "./dist/index.mjs",
-    "types": "./dist/index.d.ts",
-    "exports": {
-        ".": {
-            "types": "./dist/index.d.ts",
-            "import": "./dist/index.mjs",
-            "require": "./dist/index.js"
-        }
-    },
-    "files": [
-        "dist"
-    ],
-    "sideEffects": false,
-    "scripts": {
-        "clean": "rimraf dist",
-        "build": "npm run clean && tsup",
-        "dev": "tsup --watch",
-        "pack:check": "npm pack --dry-run",
-        "typecheck": "tsc --noEmit",
-        "lint": "eslint . --ext .ts",
-        "lint:fix": "eslint . --ext .ts --fix",
-        "test": "tsx --test test/**/*.test.ts",
-        "test:watch": "tsx --test --watch test/**/*.test.ts",
-        "prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build"
-    },
-    "engines": {
-        "node": ">=20"
-    },
-    "devDependencies": {
-        "@eslint/js": "^10.0.1",
-        "@types/jsdom": "^27.0.0",
-        "@types/node": "^24.13.3",
-        "@typescript-eslint/eslint-plugin": "^8.65.0",
-        "@typescript-eslint/parser": "^8.65.0",
-        "eslint": "^10.8.0",
-        "globals": "^17.8.0",
-        "jsdom": "^26.1.0",
-        "rimraf": "^6.0.1",
-        "tsup": "^8.5.1",
-        "tsx": "^4.20.5",
-        "typescript": "^5.8.3"
-    },
-    "overrides": {
-        "esbuild": "0.28.1"
-    },
-    "allowScripts": {
-        "esbuild@0.28.1": true
+  "name": "lightdni-jssas-toggle",
+  "version": "1.1.1",
+  "description": "TypeScript utility package for applying and toggling CSS themes in website projects.",
+  "author": {
+    "name": "Kirill Nevzorov"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akinevz2/lightdni-jssas-toggle.git"
+  },
+  "bugs": {
+    "url": "https://github.com/akinevz2/lightdni-jssas-toggle/issues"
+  },
+  "homepage": "https://github.com/akinevz2/lightdni-jssas-toggle#readme",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
     }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsup",
+    "dev": "tsup --watch",
+    "pack:check": "npm pack --dry-run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "test": "tsx --test test/**/*.test.ts",
+    "test:watch": "tsx --test --watch test/**/*.test.ts",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/jsdom": "^27.0.0",
+    "@types/node": "^24.13.3",
+    "@typescript-eslint/eslint-plugin": "^8.65.0",
+    "@typescript-eslint/parser": "^8.65.0",
+    "eslint": "^10.8.0",
+    "globals": "^17.8.0",
+    "jsdom": "^26.1.0",
+    "rimraf": "^6.0.1",
+    "tsup": "^8.5.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "esbuild": "0.28.1",
+    "cross-spawn": "^7.1.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true
+  }
 }
