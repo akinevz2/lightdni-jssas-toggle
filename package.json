@@ -59,7 +59,8 @@
   },
   "overrides": {
     "esbuild": "0.28.1",
-    "cross-spawn": "^7.1.1"
+    "cross-spawn": "^7.1.1",
+    "glob": "^14.0.6"
   },
   "allowScripts": {
     "esbuild@0.28.1": true
